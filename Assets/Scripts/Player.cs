@@ -13,6 +13,10 @@ public class Player : MonoBehaviour
     //Katekterin yönü nereye bakıyor
     bool facingRight = true;//Evet sağa bakıyor
     SpriteRenderer sr;
+    //Zıplamaya devam et
+    public float jumpTime = 0.25f;//Mak zıplamaya devam etme süresi
+    private float jumpTimeCounter;//zıplamaya ilk başladığunda sayaç
+    private bool isJumping;//zıplama olayı başladı mı?
 
     void Start()
     {
@@ -42,8 +46,24 @@ public class Player : MonoBehaviour
 
         if(Input.GetButtonDown("Jump") && isGround)
         {
+            isJumping = true;
+            jumpTimeCounter = jumpTime;
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
 
+        }
+
+        // Tuş basılı tutuluyorsa ve süre dolmadıysa yükselmeye devam et
+        if (Input.GetButton("Jump") && isJumping)
+        {
+            if (jumpTimeCounter > 0)
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+                jumpTimeCounter -= Time.deltaTime;//sayacı aşağıya sür//0 olursa bitecek
+            }
+            else
+            {
+                isJumping = false;
+            }
         }
     }
 
